@@ -1,0 +1,89 @@
+// Student Union Building, 1968, atrium 2000. Sheet: ref/E/student-union-building/sheet.md (portico: ref/E/unnamed-1311/sheet.md)
+const W = { mat: 'stucco', color: 'white' }, CU = { mat: 'seam', color: 'copper' }, CO = { h: .5, out: .35, color: 'white', mat: 'stucco' }, GL = '#2f3b44', DIA = { mat: 'brick', color: '#5f3029' };
+const up = (k, a, b, c, o) => k.mesh((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0 ? [a, b, c] : [a, c, b], o), up4 = (k, a, b, c, d, o) => { up(k, a, b, c, o); up(k, a, c, d, o); };
+const cur = (w, h, panes, o) => ({ w, h, type: 'curtain', panes, frame: 'white', bar: .07, fin: .07, reveal: 'white', tint: GL, ...o });
+// raking cornice and optional tympanum / cross roof on a gable of face f
+function gable(k, f, u0, u1, z, h, d, { um = (u0 + u1) / 2, back = 0, o = .4, r = .4, face } = {}) {
+  const p = (u, zz, dd) => f.p(u, zz, d + dd); if (face) k.mesh([p(u0, z, .02), p(u1, z, .02), p(um, z + h, .02)], face);
+  for (const [s, e] of [[-1, u0], [1, u1]]) { const w = Math.abs(um - e) + o, A = [e + s * o, z], B = [um, z + h], c = [um, z + h - r], D = [e + s * (o - r * w / h), z], q = s < 0 ? [A, D, c, B] : [D, A, B, c], F = q.map(([u, v]) => p(u, v, o)), K = q.map(([u, v]) => p(u, v, .02)); k.quad(...F, W); for (let j = 0; j < 4; j++) { const m = (j + 1) % 4; k.quad(K[j], K[m], F[m], F[j], W); }
+    if (back) up4(k, p(e + s * (o + .05), z + .04, o + .06), p(um, z + h + .06, o + .06), p(um, z + h + .06, -back), p(e + s * (o + .05), z + .04, -back), CU); }
+}
+const diamonds = (f, u, z0, z1, w = 2.4, n = 4) => { const h = (z1 - z0) / n, cw = w / 2, q = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * .06, nz = (b[0] - a[0]) / L * .06, P = (x, z) => f.p(x, z, .012); f.dia(P(a[0] - nx, a[1] - nz), P(b[0] - nx, b[1] - nz), P(b[0] + nx, b[1] + nz), P(a[0] + nx, a[1] + nz)); };
+  for (let i = 0; i < 2; i++) for (let j = 0; j < n; j++) { const c = u - w / 2 + cw * (i + .5), m = z0 + h * (j + .5), a = [c - cw / 2, m], b = [c, m - h / 2], d = [c + cw / 2, m], e = [c, m + h / 2]; q(b, d); q(e, d); q(a, e); q(a, b); } };
+const cornerSteps = { mat: 'concrete', color: 'base' };
+export default {
+  idx: 17, name: 'Student Union Building', also: [1311],
+  colors: { wall: '#7e4b3d', trim: '#dedcd5', white: '#dedcd5', copper: '#626b52', roof: '#626b52', frame: '#ecebe6', base: '#a8a49c', deck: '#9a9a96', letter: '#2c2a2a', iron: '#1c1c1e' },
+  win: {
+    bay: cur(2.42, 7.35, [4, 9]), ret: cur(2.4, 7.35, [4, 9]), tw: { w: 1.9, h: 2.6, type: 'fixed', panes: [4, 5], fw: .09, frame: 'white', surround: { w: .1, mat: 'paint', color: 'white' }, sill: { color: 'white', mat: 'paint' } }, td: { w: 1.9, h: 2.9, type: 'door', leaves: 2, glass: .97, transom: .7, color: 'white', frame: 'white', surround: { w: .1, mat: 'paint', color: 'white' } },
+    tall: cur(2.6, 5.65, [5, 8]), pan: { w: 2.6, h: .45, type: 'blind', fill: { mat: 'stucco', color: 'white' }, depth: .05, sill: false }, trip: { w: .86, h: 2.25, type: 'door', glass: .97, color: 'white', frame: 'white', depth: .08, reveal: 'white' }, side: cur(1.85, 6.4, [5, 9]),
+    at: cur(2.2, 7.25, [4, 10]), au: cur(2.2, 2.7, [4, 4]), al: cur(2, .7, [4, 1]), ad: { w: 1.9, h: 2.3, type: 'door', side: .45, glass: .97, sidePanes: 2, color: 'white', frame: 'white', reveal: 'white', depth: .15 }, an: cur(2, 7.25, [4, 10]), anu: cur(2, 3.7, [4, 5]), and: { w: 1.9, h: 2.2, type: 'door', leaves: 2, glass: .97, color: 'white', frame: 'white', reveal: 'white' },
+    sw: { w: 1.1, h: 1.9, panes: [3, 2], fw: .09, frame: 'white', surround: { w: .14, mat: 'paint', color: 'white' }, sill: { color: 'white', mat: 'paint' } }, sq: { w: 1, h: 1.2, panes: [3, 2], frame: 'white', surround: { w: .12, mat: 'paint', color: 'white' } }, dm: { w: .85, h: 1.25, shape: 'segment', panes: [3, 2], fw: .06, frame: 'white', sill: false }, da: { w: .85, h: 1.45, shape: 'arch', panes: [3, 2], fw: .06, frame: 'white', sill: false },
+    ps: cur(2.5, 5.7, [4, 8]), pm: cur(2.6, 2.5, [4, 3]), pd: { w: 3, h: 2.4, type: 'door', leaves: 2, side: .55, transom: .25, glass: .97, color: '#3b3734', frame: '#cfccc5', depth: .15 }
+  },
+  masses: [
+    { id: 'centre', poly: [[-20.2, -11.6], [16.4, -11.6], [16.4, 11.1], [-20.2, 11.1]], top: 13.3, wall: { mat: 'brick', color: 'wall' }, cornice: CO, roof: { type: 'gable', axis: 'x', h: 4.62, ridge: -.4, over: .42, mat: 'seam', color: 'copper', fascia: 'copper', thick: .13 }, faces: {
+      1: { rows: [{ win: 'tw', z: 9.6, at: [4.8, 11.35, 17.95] }, { win: 'td', z: 8.85, at: [8.15, 14.55] }] } } },
+    { id: 'n', poly: [[-15.5, 11], [15.8, 11], [15.8, 20.7], [-15.5, 20.7]], top: 9.35, wall: { mat: 'brick', color: 'wall' }, cornice: { ...CO, faces: [1, 2, 3] }, roof: { type: 'none' }, faces: { 0: { hide: true }, 1: { items: [{ win: 'tall', u: 2, z: 2.75 }, { win: 'pan', u: 2, z: 2.3 }, { win: 'trip', u: 1.13, z: .05 }, { win: 'trip', u: 2, z: .05 }, { win: 'trip', u: 2.87, z: .05 }] }, 2: { rows: [{ win: 'sq', z: 6.6, at: [23.5, 27.2] }] }, 3: { rows: [{ win: 'sw', z: 5.2, at: [3.2, 6.4] }] } } },
+    { id: 's', poly: [[-15.5, -21.6], [15.8, -21.6], [15.8, -11.5], [-15.5, -11.5]], top: 9.35, wall: { mat: 'brick', color: 'wall' }, cornice: { ...CO, faces: [0, 1, 3] }, roof: { type: 'none' }, faces: { 0: { items: [{ win: 'side', u: 28.4, z: 2.1 }] }, 1: { items: [{ win: 'tall', u: 7.8, z: 2.75 }, { win: 'pan', u: 7.8, z: 2.3 }, { win: 'trip', u: 6.93, z: .05 }, { win: 'trip', u: 7.8, z: .05 }, { win: 'trip', u: 8.67, z: .05 }] }, 2: { hide: true }, 3: { rows: [{ win: 'sw', z: 5.2, at: [3.2, 6.6] }] } } },
+    { id: 'col', poly: [[16.3, -11.65], [19.3, -11.65], [19.3, 10.85], [16.3, 10.85]], top: 7.75, wall: W, roof: { type: 'none' }, faces: { 0: { items: [{ win: 'ret', u: 1.5, z: .25 }] }, 1: { rows: [{ win: 'bay', z: .25, at: [1.65, 4.85, 8, 11.27, 14.55, 17.7, 20.85] }] }, 2: { items: [{ win: 'ret', u: 1.5, z: .25 }] }, 3: { hide: true } } },
+    { id: 'ent', poly: [[16.3, -12], [19.68, -12], [19.68, 11.2], [16.3, 11.2]], z0: 7.7, top: 8.8, wall: W, cornice: { h: .45, out: .38, color: 'white', mat: 'stucco', faces: [0, 1, 2] }, roof: { type: 'flat', parapet: 0, mat: 'membrane', color: 'deck', cap: false }, faces: { 3: { hide: true } } },
+    { id: 'atr', poly: [[-10.3, -37.35], [10.5, -37.35], [10.5, -21.5], [-10.3, -21.5]], top: 7.65, wall: W, roof: { type: 'none' }, faces: { 0: { rows: [{ win: 'at', z: .15, at: [2.55, 5.72, 15.28, 18.45] }, { win: 'au', z: 4.7, at: [8.9, 12.1] }, { win: 'al', z: 2.95, at: [8.9, 12.1] }, { win: 'ad', z: 0, at: [8.9, 12.1] }] }, 1: { rows: [{ win: 'an', z: .15, at: [1.75, 7.85, 10.9, 13.95] }, { win: 'anu', z: 3.7, at: [4.8] }, { win: 'and', z: .05, at: [4.8] }] }, 2: { hide: true } } },
+    { id: 'ate', poly: [[-10.35, -37.6], [10.75, -37.6], [10.75, -21.4], [-10.35, -21.4]], z0: 7.6, top: 8.9, wall: W, bands: [{ z: 8.05, h: .12, out: .07, color: 'white', mat: 'stucco' }], cornice: { h: .55, out: .45, color: 'white', mat: 'stucco', faces: [0, 1, 3] }, roof: { type: 'flat', parapet: .2, mat: 'membrane', color: 'deck', cap: 'white', capH: .02, capOut: .02 }, faces: { 2: { hide: true } } }
+  ],
+  extra(k) {
+    const c = k.on('centre', 1), cw = k.on('centre', 3), C = k.on('col', 1), n1 = k.on('n', 1), s1 = k.on('s', 1);
+    gable(k, c, 0, 22.7, 13.3, 4.66, 0, { um: 11.2 }); gable(k, cw, 0, 22.7, 13.3, 4.66, 0, { um: 11.5 });
+    c.window({ w: 2.2, h: 2.2, type: 'fixed', shape: 'round', panes: [1, 1], frame: 'white', tint: GL, surround: { w: .26, out: .08, mat: 'paint', color: 'white' } }, 11.2, 14.5);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, b = a + Math.PI / 4, q = (r, t) => c.p(11.2 + Math.cos(t) * r, 15.6 + Math.sin(t) * r, .08), o = { mat: 'paint', color: 'white' }; k.beam(q(.42, a), q(1.08, a), .06, .06, o); k.beam(q(.42, a), q(.42, b), .06, .06, o); }
+    // copper mansards on the flanks
+    const E = 9.4, Tz = 13.3, man = (xo, xi, yo, yi, y0) => up4(k, xo, xi, yo, yi, CU);
+    for (const [yo, yi, yb] of [[21.02, 18.95, 11.05], [-21.92, -19.65, -11.55]]) { const a = [-15.82, yo, E], b = [16.12, yo, E], d = [14, yi, Tz], e = [-13.5, yi, Tz], g = [16.12, yb, E], h = [14, yb, Tz], i = [-15.82, yb, E], j = [-13.5, yb, Tz]; up4(k, a, b, d, e, CU); up4(k, b, g, h, d, CU); up4(k, a, i, j, e, CU); up4(k, j, h, d, e, { mat: 'membrane', color: 'deck' }); for (const [p, q] of [[e, d], [d, h], [e, j]]) k.beam([p[0], p[1], Tz + .02], [q[0], q[1], Tz + .02], .3, .22, { mat: 'metal', color: 'copper' }); for (const [p, q] of [[a, e], [b, d]]) k.beam(p, q, .14, .1, { mat: 'metal', color: 'copper' }); }
+    const D = { roof: 'arch', color: 'white', roofColor: 'white', roofMat: 'paint', over: .08 };
+    for (const x of [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]) k.dormer({ ...D, x, y: -21.45, z: 9.75, face: '-y', w: 1.3, h: 1.6, depth: 1.8, win: 'da', rise: .5, wz: .15 });
+    for (const y of [17.6, 14.2, -14.7, -17.9]) k.dormer({ ...D, x: -15.1, y, z: 10.1, face: '-x', w: 1.25, h: 1.45, depth: 1.5, win: 'dm', rise: .28 }); for (const x of [-11.6, -7.6]) k.dormer({ ...D, x, y: 20.3, z: 10.1, face: '+y', w: 1.25, h: 1.45, depth: 1.5, win: 'dm', rise: .28 });
+    // low clerestory roofs across the ridge
+    for (const [y0, y1] of [[4.4, 11.5], [-11.9, -4.6]]) k.mass({ id: 'cl' + y0, poly: [[-3.4, y0], [3.5, y0], [3.5, y1], [-3.4, y1]], z0: 13, top: 15.3, wall: { mat: 'metal', color: 'copper' }, roof: { type: 'gable', axis: 'y', h: .72, ridge: .1, over: .12, mat: 'seam', color: 'copper', fascia: 'copper' } });
+    // colonnade: piers, terrace piers and glass rail
+    const U = [.05, 3.25, 6.4, 9.55, 12.98, 16.1, 19.25, 22.45].map(u => u), pier = (f, u, z0, z1, w, d) => { f.slab(u, z0, w, z1 - z0, 0, d, W); f.slab(u, z0 - .6, w + .22, 1, 0, d + .1, W); f.slab(u, z1 - .32, w + .16, .1, 0, d + .06, W); f.slab(u, z1 - .16, w + .24, .16, 0, d + .1, W); };
+    for (const u of U) pier(C, u, 0, 7.72, .75, .37); const e1 = k.on('ent', 1), rail = (f, a, b, z) => { f.slab((a + b) / 2, z + 1, Math.abs(b - a), .05, -.8, -.74, { mat: 'metal', color: '#c9ccd0', fine: true }); f.slab((a + b) / 2, z + .12, Math.abs(b - a), .03, -.79, -.75, { mat: 'metal', color: '#c9ccd0', fine: true }); const m = Math.max(1, Math.round(Math.abs(b - a) / 1.3)); for (let i = 1; i < m; i++) f.slab(a + (b - a) * i / m, z, .04, 1, -.79, -.75, { mat: 'metal', color: '#b9bcc0', fine: true }); };
+    const tp = (f, u, z, h, w) => { f.slab(u, z, w, h, -.4 - w, -.4, W); f.slab(u, z + h - .14, w + .12, .1, -.46 - w, -.34, W); }; U.forEach((u, i) => { const v = Math.min(22.75, Math.max(.4, u + .35)); tp(e1, v, 8.8, 1.35, .75); if (i) rail(e1, Math.max(.4, U[i - 1] + .35) + .37, v - .37, 8.8); });
+    k.box(18, -.4, 7.68, 3.4, 23.2, .06, W);
+    // diamond brickwork
+    for (const [f, u, z0, z1] of [[n1, 6.2, .8, 8.5], [s1, 3.5, .8, 8.5], [cw, 2.55, 5.1, 12.3], [cw, 20.4, 5.1, 12.3]]) { f.dia = (a, b, d, e) => k.quad(a, b, d, e, DIA); diamonds(f, u, z0, z1); }
+    // atrium: rusticated pilasters, terrace piers, rail, canopy
+    const rust = (f, u, w) => { f.slab(u, -.8, w - .04, 8.4, 0, .21, { mat: 'stucco', color: '#b9b7b1' }); for (let z = .02; z < 7.2; z += .6) f.slab(u, z, w, .565, 0, .25, W); f.slab(u, -.8, w + .16, .8, 0, .32, W); f.slab(u, 7.22, w + .14, .14, 0, .33, W); f.slab(u, 7.36, w, .28, 0, .25, W); };
+    const a0 = k.on('atr', 0), a1 = k.on('atr', 1), a3 = k.on('atr', 3), P0 = [.95, 4.13, 7.3, 10.5, 13.7, 16.87, 20.3], P1 = [.25, 3.27, 6.33, 9.37, 12.42, 15.4]; for (const u of P0) rust(a0, u, 1); for (const u of P1) rust(a1, u, u < 1 ? .5 + .5 : 1);
+    const t0 = k.on('ate', 0), t1 = k.on('ate', 1), t3 = k.on('ate', 3), seq = (f, p, z = 8.9) => p.forEach((u, i) => { tp(f, u, z, 1.05, .9); if (i) rail(f, p[i - 1] + .45, u - .45, z); }); seq(t0, [.45, 4.18, 7.35, 10.55, 13.75, 16.92, 20.65]); seq(t1, [.45, 3.5, 6.55, 9.6, 12.65, 15.6]); seq(t3, [.6, 3.6, 6.6, 9.6, 12.6, 15.75]);
+    const arc = []; for (let i = 0; i <= 14; i++) { const t = i / 14, u = 7.5 + 6 * t; arc.push(a0.p(u, 0, .25 + 1.4 * Math.sin(t * Math.PI) ** .6).slice(0, 2)); } arc.push(a0.p(13.5, 0, 0).slice(0, 2), a0.p(7.5, 0, 0).slice(0, 2)); k.prism(arc, 3.9, 4.35, W); a0.slab(10.5, .02, 6.6, .06, 0, 1.6, { mat: 'concrete', color: 'base' });
+    // skylight on the atrium roof
+    k.mass({ id: 'sky', poly: [[-2.2, -30.7], [2.8, -30.7], [2.8, -23.7], [-2.2, -23.7]], z0: 8.6, top: 9.75, wall: { mat: 'panel', color: 'white' }, roof: { type: 'hip', h: 1.35, over: .1, mat: 'panel', color: '#6f7d86', fascia: 'white' } });
+    // SW portico (footprint 1311): z = 4.35 + its own heights
+    const G = 4.35; k.mass({ id: 'pb', poly: [[-20.55, -6.95], [-20, -6.95], [-20, 5.65], [-20.55, 5.65]], z0: 3.5, top: G + 7.7, wall: W, roof: { type: 'none' }, faces: { 1: { hide: true }, 3: { items: [{ win: 'ps', u: 2.55, z: G + 1.3 }, { win: 'ps', u: 10.05, z: G + 1.3 }, { win: 'pm', u: 6.3, z: G + 4.6 }, { win: 'pd', u: 6.3, z: G + .05 }] } } });
+    k.mass({ id: 'pe', poly: [[-24, -6.95], [-20.1, -6.95], [-20.1, 5.65], [-24, 5.65]], z0: G + 7.6, top: G + 9.4, wall: W, bands: [{ z: G + 8.05, h: .1, out: .05, color: 'white', mat: 'stucco' }], cornice: { h: .6, out: .4, color: 'white', mat: 'stucco', faces: [0, 2, 3] }, roof: { type: 'none' }, faces: { 1: { hide: true } } });
+    const p = k.on('pe', 3), pb = k.on('pb', 3); gable(k, p, 0, 12.6, G + 9.4, 2.05, 0, { back: 4, r: .45, face: { mat: 'panel', color: '#aab2b9' } }); k.box(-22.05, -.65, G + 7.56, 3.9, 12.6, .05, W);
+    for (const u of [.55, 4.32, 8.28, 12.05]) { const q = (z, h, w) => p.slab(u, z, w, h, -.425 - w / 2, -.425 + w / 2, W); q(G - .5, 8.15, .85); q(G - .5, 3.05, 1); q(G + 2.55, .12, 1.1); q(G - .5, .85, 1.14); q(G + 7.2, .12, .98); q(G + 7.42, .2, 1.06); pb.slab(u, G, .85, 7.6, 0, .16, W); pb.slab(u, G, 1, .4, 0, .22, W); pb.slab(u, G + 7.3, 1, .3, 0, .22, W); }
+    // pierced fret under the soffit
+    for (const [a, b] of [[1.05, 3.85], [4.8, 7.8], [8.75, 11.55]]) { const o = { ...W, fine: true }, bar = (u, z, w, h) => p.slab(u, z, w, h, -.5, -.42, o); bar((a + b) / 2, G + 7.18, b - a, .05); bar((a + b) / 2, G + 7.55, b - a, .05); const m = 8, w = (b - a) / m; for (let i = 0; i <= m; i++) bar(a + i * w, G + 7.2, .05, .37); for (let i = 0; i < m; i++) bar(a + (i + .5) * w, G + (i % 2 ? 7.3 : 7.42), w, .05); }
+    pb.slab(6.3, G + 2.6, 2.7, 1.9, 0, .06, W); ['STUDENT', 'UNION', 'BUILDING'].forEach((t, i) => pb.text(t, 6.3, G + 3.93 - i * .55, .38, { color: 'letter', out: .07, font: '600 100px Georgia,serif', w: [2.05, 1.4, 2.15][i] }));
+    k.box(-22.15, -.65, G - .9, 3.9, 12.6, .93, { mat: 'brick', color: '#8a4c3e' }); k.box(-24.3, -.65, G - 1, .4, 7.5, .9, cornerSteps);
+    for (const u of [2.45, 10.15]) { const [x, y] = pb.p(u, 0, .9); k.box(x, y, G + .42, .5, 1.9, .07, { mat: 'wood', color: 'iron', fine: true }); k.box(x + .24, y, G + .5, .06, 1.9, .42, { mat: 'wood', color: 'iron', fine: true }); for (const s of [-.8, .8]) k.box(x, y + s, G, .45, .06, .42, { mat: 'metal', color: 'iron', fine: true }); }
+    for (const u of [.55, 4.32, 8.28, 12.05]) { const [x, y] = p.p(u, 0, .95); k.lathe(x, y, G - .4, [[.38, 0], [.55, .85], [.5, .85], [0, .8]], { mat: 'concrete', color: '#8f8577' }); k.sphere(x, y, G + .7, .5, { mat: 'shingle', color: '#4c6a34', squash: .8, seg: 10 }); }
+    // roof plant
+    for (const [x0, x1, y0, y1, z] of [[6.3, 9.3, -16.2, -13.7, 15.3], [-2.7, .8, -16.7, -13.7, 15.5], [-12.7, -10.2, -17.2, -12.7, 15.1]]) k.hvac((x0 + x1) / 2, (y0 + y1) / 2, 13.25, x1 - x0, y1 - y0, z - 13.25); k.hvac(-8, 15, 13.25, 1, 1, 1.35); k.hvac(3, 17, 13.25, 1.1, 1, .7); k.hvac(4.5, -14.5, 13.25, 1, 1.4, 1.4);
+    k.beam([-10.5, -18.1, 13.95], [-4.3, -18.1, 13.95], .7, .35, { mat: 'metal', color: '#a9abab' });
+    // upper terrace W of the atrium: concrete service wall with a brick parapet and glass panels, two doors at yard level (photo-se-terrace-atrium.jpg)
+    { const V = [[-23.6, -45.2], [-21.4, -43.7], [-16.1, -42.35], [-12.3, -42.35], [-12.3, -36.7]], cc = { mat: 'concrete', color: '#8a8278' }, bk = { mat: 'brick', color: '#86503f' }, ml = { mat: 'metal', color: '#a7abad', fine: true }, dk = { mat: 'metal', color: '#3a3836' }, wh = { mat: 'paint', color: '#e8e6e0' };
+      k.prism([V[0], V[1], V[2], V[3], [-12.3, -39.6], [-24.4, -39.6], [-25.2, -44]], 1, 4.43, { mat: 'concrete', color: '#aaa69c' });
+      for (let i = 0; i + 1 < V.length; i++) {
+        const [a, b] = [V[i], V[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = (b[0] - a[0]) / l, q = (b[1] - a[1]) / l, rot = Math.atan2(q, c) * 180 / Math.PI, at = (u, z, w, h, o0, o1, m) => { const d = (o0 + o1) / 2; k.box(a[0] + c * u + q * d, a[1] + q * u - c * d, z, w, Math.abs(o1 - o0), h, { ...m, rot }); };
+        at(l / 2, -2.2, l + .06, 6.35, -.4, .02, cc); for (let z = .1; z < 4; z += .6) at(l / 2, z, l + .08, .035, 0, .035, { mat: 'concrete', color: '#76695a' });
+        at(l / 2, 4.15, l + .1, .85, -.4, .06, bk); const m = Math.max(1, Math.round(l / 2.5));
+        for (let j = 0; j <= m; j++) at(Math.min(l - .3, Math.max(.3, l * j / m)), 5, .75, .85, -.4, .06, bk);
+        for (let j = 0; j < m; j++) { const u = l * (j + .5) / m, w = l / m - .7; at(u, 5.72, w, .05, -.2, -.15, ml); at(u, 5.08, w, .04, -.2, -.15, ml); for (const t of [-.33, 0, .33]) at(u + t * w, 5.05, .04, .7, -.2, -.15, ml); }
+        if (i === 1) for (const u of [1.35, 4.1]) { const g = k.ground(a[0] + c * u + q * .6, a[1] + q * u - c * .6) + .03; for (const t of [-.62, .62]) at(u + t, g, .2, 2.35, 0, .12, dk); at(u, g + 2.2, 1.7, .22, 0, .2, dk); at(u, g, 1.04, 2.2, 0, .05, wh); at(u, g + 1.5, .24, .32, .04, .06, dk); at(u + .4, g + 1, .05, .14, .04, .12, dk); at(u, g - .4, 1.6, .4, 0, 1, { mat: 'concrete', color: 'base' }); }
+      } }
+    // concrete terrace and the two stair flights to the quad
+    for (const [f, u] of [[s1, 7.8], [n1, 2]]) f.slab(u, -.6, 5, .62, 0, 5, cornerSteps);
+  }
+};

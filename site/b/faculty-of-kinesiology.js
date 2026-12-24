@@ -1,0 +1,44 @@
+// Faculty of Kinesiology, 2018. Design: ref/F/faculty-of-kinesiology/sheet.md
+const PAT = [1.4, .9, 1.7, 1.1, .6, 1.5, 1.2, 1.8, .8, 1.3];
+// curtain wall with irregular mullions and rows of any height; every pane between mullions is one piece of glass
+const cw = (k, f, u0, u1, zs, sp, s = 0) => { const U = [u0]; for (let i = s; U[U.length - 1] < u1 - 2.1; i++) U.push(U[U.length - 1] + PAT[i % 10]); const r = u1 - U[U.length - 1]; if (r > 1.6) U.push(u1 - r / 2); U.push(u1); const n = { n: [f.o[0], f.o[1], 0] }, M = { mat: 'metal', color: 'mull' };
+  for (let j = 0; j + 1 < zs.length; j++) { const z = zs[j], h = zs[j + 1] - z; for (let i = 0; i + 1 < U.length; i++) { const w = U[i + 1] - U[i], P = Object.assign((a, b) => f.p(U[i] + a, z + b, .05), n); k.glass(P, w, h, [[0, 0], [w, 0], [w, h], [0, h]], { frame: 'mull', tint: sp.includes(j) ? 'span' : 'glass', bar: .02, lit: sp.includes(j) ? 0 : .1, kind: sp.includes(j) ? 4 : 0 }); } }
+  for (const z of zs) f.slab((u0 + u1) / 2, z - .03, u1 - u0, .06, 0, .1, M); U.forEach((u, i) => f.slab(Math.min(u1 - .03, Math.max(u0 + .03, u)), zs[0], .06, zs[zs.length - 1] - zs[0], 0, i % 5 === 3 ? .28 : .14, M)); };
+const C1 = { type: 'curtain', lit: .08, tint: 'glass', frame: 'mull', depth: .16 }, main = [[-21.6, -39.67], [-12.86, -40.49], [-12.86, -45.84], [-5.93, -46.1], [-5.19, -49.45], [6.71, -50.17], [9.09, -8.74], [13.54, -8.68], [14.92, 5.89], [14.3, 14], [-7.43, 15.14], [-15.84, 15.2], [-16.82, -2.7], [-20.9, -2.51], [-21.15, -8.52], [-19.95, -8.63]];
+const flat = { type: 'flat', parapet: .3, cap: 'cap', mat: 'membrane', color: '#9a9a96' }, mon = (id, x0, x1, y0, y1, a, b) => ({ id, poly: [[x0, y1], [x0, y0], [x1, y0], [x1, y1]], z0: 10.5, top: b, wall: { mat: 'panel', color: 'beige' }, roof: { type: 'shed', dir: '-x', h: a - b, over: .25, thick: .12, mat: 'membrane', color: '#9a9a96' } });
+export default {
+  idx: 12, name: 'Faculty of Kinesiology',
+  colors: { wall: '#a0594a', trim: '#9ba29a', cap: '#9ba29a', glass: '#33937a', span: '#26353a', mull: '#a89f8d', bronze: '#b8935e', canopy: '#b9b8b2', wood: '#a56a3e', stone: '#c9c5ba', beige: '#b7a07a', black: '#202224', letters: '#cfd0cc' },
+  win: { M: { ...C1, w: 3.5, h: 2.9, panes: [3, 2] }, m: { ...C1, w: 1.1, h: 2.9, panes: [1, 2] }, B: { ...C1, w: 3.4, h: 2.8, panes: [3, 2] }, b: { ...C1, w: 1, h: 2.8, panes: [1, 2] }, R: { ...C1, w: 1.35, h: 1.9, panes: [2, 1], tint: '#5f8f6a' }, r: { ...C1, w: .6, h: 1.9, panes: [1, 1], tint: '#5f8f6a' }, A: { ...C1, w: 2.9, h: 3.7, panes: [3, 3] }, a: { ...C1, w: .9, h: 3.7, panes: [1, 3] } },
+  masses: [
+    { id: 'main', poly: main, z0: -4.5, top: 11.05, roof: { ...flat, parapet: .25 }, faces: {
+      5: { rows: [{ win: 'M', z: 2.3, at: [3.8, 8.2] }, { win: 'm', z: 2.3, at: [11.3, 13.5, 15.4, 17.5, 21.4, 23.2, 25.2, 39.6] }, { win: 'B', z: -2.1, at: [3.9, 8.3, 12.4] }, { win: 'b', z: -2.1, at: [15.5, 19.4, 21.4, 23.3, 25.2, 29.4, 31.2, 32.9, 34.7, 36.5, 39.7] }] },
+      15: { rows: [{ win: 'R', z: 7, at: [15.4, 17.8, 20.5, 23, 26.7] }, { win: 'r', z: 7, at: [28.8] }] }, 13: { items: [1.65, 4.35].map(u => ({ win: { w: 1.9, h: 2.75, type: 'door', leaves: 2, transom: .45, glass: 1, color: 'mull', frame: 'mull' }, u, z: 6.2 })) } } },
+    mon('m1', -11.8, -1.9, -7.9, -.6, 13.05, 12.75), mon('m2', -7, 3.3, -.7, 7.4, 13.4, 12), mon('m3', -6.8, .9, -34.7, -29.4, 13.2, 12.1),
+    { id: 'annex', poly: [[-9.4, 38.06], [-8, 18.8], [12.5, 18.8], [12.5, 18.65], [21.82, 18.65], [17.96, 50.8], [1.84, 48.86], [2.71, 39.45]], z0: -4.8, top: 4.25, base: { h: -3.15, mat: 'stone', color: 'stone' }, roof: { ...flat, parapet: .35, color: '#5c6248', mat: 'gravel' }, faces: { 4: { rows: [{ win: 'A', z: -3, at: [5.45, 13.35, 25.05] }, { win: { win: 'A', w: 2.6 }, z: -3, at: [9.6] }, { win: 'a', z: -3, at: [16.45] }] } } },
+    { id: 'low', poly: [[-7.4, 14.6], [14.4, 13.5], [14.4, 19], [-7.4, 19]], z0: -4, top: 2.15, roof: { type: 'flat', parapet: .05, cap: 'cap', mat: 'membrane' }, faces: { 0: { hide: true }, 2: { hide: true } } },
+    { id: 'box', poly: [[12.5, 16.5], [19.5, 16.5], [19.5, 23], [12.5, 23]], z0: -4.5, top: 6.95, roof: { ...flat, parapet: 3, thick: .8 } }
+  ],
+  extra(k) {
+    const f = i => k.on('main', i), Z = [-2.3, .7, 2.2, 3.5, 5.2, 6.5, 7.3, 9.3, 11.05], S = [2, 5, 7], F = f(5), G = { mat: 'metal', color: '#8f9291' };
+    cw(k, F, .8, 27, [6.5, 7, 8.9, 11.05], [0, 2]); F.slab(36.05, 6.6, 9.1, .7, 0, .8, G); F.text('KINESIOLOGY', 31.5, 5.35, .75, { align: 'left', color: 'letters', out: .12, w: 4.9, font: '700 100px Arial,Helvetica,sans-serif' });
+    { const g = f(4); cw(k, g, g.len - 4, g.len, [6.5, 7, 8.9, 11.05], [0, 2]); }
+    cw(k, f(6), 0, f(6).len, [-3, ...Z], [3, 6, 8], 2); cw(k, f(7), 0, f(7).len, [-3, ...Z], [3, 6, 8], 4); cw(k, f(8), 0, f(8).len, [-.5, 2.2, ...Z.slice(3)], [1, 4, 6], 1); cw(k, f(9), 0, f(9).len, [2.2, 3.5, 5.2, 6.5, 7.3, 9.3, 11.05], [0, 3, 5], 3); cw(k, f(10), 0, f(10).len, [2.2, 3.5, 5.2, 6.5, 7.3, 9.3, 11.05], [0, 3, 5], 6);
+    const q = [5.2, 7.2, 8.9, 11.05]; cw(k, f(11), 0, f(11).len, q, [2], 1); cw(k, f(12), 0, f(12).len - .2, q, [2], 5); cw(k, f(15), 0, 12.9, [6.1, 7.4, 8.9, 11.05], [2], 2);
+    for (const m of ['m1', 'm2', 'm3']) { const g = k.on(m, 0), t = m === 'm1' ? 13 : m === 'm2' ? 13.3 : 13.1; cw(k, g, .15, g.len - .15, [11.3, t], [], 2); }
+    // bronze entrance canopy, south-west
+    const e = f(13), BZ = { mat: 'metal', color: 'bronze' }; e.slab(3, 9, 6.4, .8, 0, 1.1, BZ); e.slab(-.1, 6.1, .25, 2.95, 0, 1.1, BZ); e.slab(6.1, 6.1, .25, 2.95, 0, 1.1, BZ); e.slab(3, 6.05, 7, .14, 0, 2.5, { mat: 'concrete' });
+    { const x = -29, y = 1.5, g = k.ground(x, y); k.box(x, y, g - .5, .5, 6, 2, { mat: 'brick', color: 'wall' }); k.box(x, y, g + 1.5, .62, 6.15, .14, { mat: 'stone', color: 'stone' }); k.mass({ id: 'sign', poly: [[x - .27, y + 3], [x - .27, y - 3], [x + .27, y - 3], [x + .27, y + 3]], z0: g, top: g + .1, noWalls: true, roof: { type: 'none' } }); k.on('sign', 0).text('KINESIOLOGY', 3, g + .6, .5, { color: '#2b2b2c', w: 4.2 }); }
+    // folded canopy at the street entrance
+    const fold = (a, za, b, zb, x0a, x1a, x0b, x1b) => { const v = (t0, t1) => [[x0a, a, za - t1], [x1a, a, za - t1], [x1b, b, zb - t1], [x0b, b, zb - t1], [x0a, a, za - t0], [x1a, a, za - t0], [x1b, b, zb - t0], [x0b, b, zb - t0]]; k.hexa(v(0, .7), k.opt({ mat: 'concrete', color: 'canopy' })); const w = v(.7, .76).map(p => [...p]); for (const i of [1, 2, 5, 6]) w[i][0] -= .3; k.hexa(w, k.opt({ mat: 'wood', color: 'wood' })); };
+    fold(5.6, 3.55, 13.4, 2.3, 14.95, 20.3, 14.3, 21.2); fold(13.4, 2.3, 16.5, 2.98, 14.3, 21.2, 14.3, 21.55); fold(16.5, 2.98, 19.6, 3.75, 19.5, 21.55, 19.5, 21.9);
+    for (const y of [7, 12.5]) k.cyl(20.2, y, -3.8, .11, y < 10 ? 6.4 : 5.5, { mat: 'metal', color: 'black', seg: 12 });
+    const D = f(8), CN = { mat: 'concrete', color: '#bdbab1' }; k.prism([[14.4, 6.1], [17, 6.1], [17, 16.5], [14.3, 16.5]], -4, -.5, CN); const d8 = { ...D, p: (u, z, d = 0) => D.p(u, z, d + .16) }; for (const u of [4.7, 6.9]) k.opening(d8, { w: 1.9, h: 2.55, type: 'door', leaves: 2, transom: .4, glass: 1, color: '#8c8f8e', frame: '#8c8f8e' }, u, -.5, true);
+    { const n = 16, rh = 2.8 / n; for (let i = 1; i < n; i++) k.box(17 + (i - .5) * .3, 10.2, -4.2, .3, 5.6, 3.7 - i * rh, CN); for (const y of [7.4, 10.2, 13]) for (const h of [.5, .95]) k.beam([17, y, -.5 + h], [21.6, y, -3.25 + h], .05, .05, { mat: 'metal', color: '#c4c8c8', fine: true }); for (const y of [7.4, 10.2, 13]) for (let i = 0; i < 5; i++) k.beam([17 + i * 1.15, y, -3.6], [17 + i * 1.15, y, .45 - i * .688], .05, .05, { mat: 'metal', color: '#c4c8c8', fine: true }); }
+    // annex roof: rows of solar panels
+    for (let y = 24; y < 47; y += 2.5) { const x0 = y > 38 ? 4 : -7, x1 = y > 38 ? 16.5 : 17; for (let x = x0; x + 2.1 < x1; x += 2.2) k.hexa([[x, y, 4.05], [x + 2.1, y, 4.05], [x + 2.1, y + 1.05, 4.4], [x, y + 1.05, 4.4], [x, y, 4.1], [x + 2.1, y, 4.1], [x + 2.1, y + 1.05, 4.45], [x, y + 1.05, 4.45]], k.opt({ mat: 'metal', color: '#1d2633' })); }
+    // black steel picket enclosure toward the road
+    const I = { mat: 'metal', color: 'black' }, If = { ...I, fine: true }, fence = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / .16); for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, g = k.ground(x, y); k.beam([x, y, g - .1], [x, y, g + 1.5], .03, .03, If); } for (const h of [.2, 1.45]) for (let i = 0; i < 6; i++) { const p = t => { const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; return [x, y, k.ground(x, y) + h]; }; k.beam(p(i / 6), p((i + 1) / 6), .05, .05, I); } };
+    fence(-14, 16, -13, 27.5); fence(-13, 27.5, -9, 27.5); for (let y = 15.8; y < 19; y += .5) k.box(2.5, y, 2.9, 19, .06, .18, I); for (const x of [-6.8, -2, 3, 8, 12]) k.box(x, 17.2, 2.1, .1, 3.2, .8, I);
+  }
+};

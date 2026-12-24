@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Walk UNB Fredericton</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="A first-person 3D walk through the University of New Brunswick campus in Fredericton at true scale. Terrain, trees and parked cars come from a 2024 laser scan, and the campus buildings are modelled by hand from photos. Walk, run or fly, open the map to jump to a building, and switch between summer, fall and winter. A virtual campus tour, walking simulator and 3D campus map.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"Libre Franklin";src:url(lib/libre-franklin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--red:#b5121b;--ink:#17191b;--paper:#fff;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#aebfcb;color:var(--ink);font:16px/1.5 "Libre Franklin",Arial,sans-serif}
+canvas{display:block}#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px;padding:0 16px;background:var(--paper);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+#start{position:fixed;left:0;bottom:0;width:min(470px,calc(100% - 16px));padding:28px max(28px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));background:var(--red);color:#fff;max-height:100%;overflow:auto}
+h1{margin:0 0 10px;font-size:clamp(34px,6vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+#start p{margin:0 0 16px;max-width:38em}#start small{display:block;margin-top:16px;font-size:13px;line-height:1.45}#start small a{color:#fff}
+#go{background:#fff;color:var(--ink);font-size:18px;min-height:52px;padding:0 26px}#go:disabled{opacity:.75;cursor:progress}
+#bar{height:4px;background:#ffffff44;margin-top:14px}#bar i{display:block;height:100%;width:0;background:#fff}
+#hud>*{position:fixed;z-index:2}#start{z-index:3}#map{z-index:4}#fade{z-index:5}
+#where{left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));padding:8px 14px;background:var(--red);color:#fff;font-weight:800;font-size:20px;line-height:1.2;max-width:min(60vw,420px)}#where span{display:block;font-size:13px;font-weight:400}
+#mini{right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:176px;height:176px;padding:0;border:4px solid #fff;background:#dfe3d3;overflow:hidden}#mini canvas{width:100%;height:100%}
+#tools{right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 184px);display:flex;flex-direction:column;gap:6px;width:176px}#tools button{font-size:14px;text-align:left}
+#keys{left:16px;bottom:16px;padding:8px 14px;background:#17191bcc;color:#fff;font-size:14px}
+.lab{position:fixed;left:0;top:0;padding:2px 8px;background:#17191bd9;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;will-change:transform}
+#map{position:fixed;inset:0;background:var(--paper);display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#side{display:flex;flex-direction:column;padding:16px;gap:10px;height:100%;min-height:0;background:#fff}#side h2{margin:0;font-size:24px;line-height:1.1}
+#find{height:44px;border:2px solid var(--ink);padding:0 12px;width:100%;font-size:16px;background:#fff}
+#list{overflow:auto;flex:1;min-height:0}#list button{display:block;width:100%;text-align:left;font-weight:400;padding:0 10px}#list button:hover{background:var(--red);color:#fff}
+#big{width:100%;height:100%;cursor:crosshair;touch-action:none}
+#stick{left:24px;bottom:calc(28px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#ffffff55;border:2px solid #fff;touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#fff}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+@media(max-width:640px){#mini{width:112px;height:112px}#tools{top:calc(max(16px,env(safe-area-inset-top)) + 120px);width:112px}#tools button{padding:0 10px;font-size:13px}#map{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}#side{order:2}#where{font-size:16px;max-width:calc(100vw - 160px)}#blab,#bfull{display:none}}
+@media(prefers-reduced-motion:reduce){#fade{transition:none}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="3D view of the campus"></canvas>
+<div id="hud" hidden>
+  <div id="where" aria-live="polite">UNB Fredericton</div>
+  <button id="mini" aria-label="Open the map"><canvas width="352" height="352"></canvas></button>
+  <div id="tools"><button id="bmap">Map</button><button id="bseason">Season: summer</button><button id="bfly">Fly</button><button id="blab">Hide names</button><button id="bfull">Full screen</button></div>
+  <div id="keys">W A S D to walk, mouse to look, Shift to run, Space to jump</div>
+  <div id="stick" hidden><i></i></div>
+</div>
+<section id="start"><h1>Walk UNB Fredericton</h1>
+<p>The campus at true scale. One metre here is one metre on College Hill, with every slope and tree placed from a 2024 laser scan and the campus buildings modelled by hand from photos.</p>
+<button id="go" disabled>Loading campus</button><div id="bar"><i></i></div>
+<small>Building models follow street and university photos and the scan; sides no photo shows are estimated, and the houses around campus are simplified. Terrain, heights, trees, cars: CanElevation LiDAR, Natural Resources Canada. Outlines and names: © OpenStreetMap contributors, Overture Maps. Textures: Poly Haven and ambientCG (CC0).</small></section>
+<section id="map" hidden aria-label="Campus map"><div id="side"><h2>Where to?</h2><input id="find" placeholder="Find a building" autocomplete="off"><div id="list"></div><button id="close" style="background:var(--ink);color:#fff">Back to walking</button></div><canvas id="big"></canvas></section>
+<div id="fade"></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="modulepreload" href="lib/three.module.min.js"><link rel="modulepreload" href="lib/three.core.min.js"><link rel="modulepreload" href="kit.js"><link rel="modulepreload" href="world.js"><link rel="modulepreload" href="nature.js">
+<script type="module" src="main.js"></script>
+</body></html>

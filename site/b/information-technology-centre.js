@@ -1,0 +1,39 @@
+// Information Technology Centre, 2000. Design: ref/B/information-technology-centre/sheet.md
+const H = { hide: true }, wingP = [[-16.61, 18.66], [-16.79, 5.6], [-18.96, 5.6], [-18.97, -5.5], [-16.5, -5.5], [-16.5, -15.6], [-10.45, -15.6], [-10.45, 17.86], [-14.3, 17.86], [-14.3, 18.66]];
+const sf = (...at) => ({ rows: [{ win: 'SF', z: .8, at }, { win: 'ST', z: 2.25, at }] }), row9 = [2.4, 5.9, 9.2, 12.6, 16.2, 19.8, 23.5];
+const layers = [{ z: .28, h: .5, out: .03, mat: 'brick', color: 'red' }, { z: 3.1, h: 1.5, out: .05, mat: 'sidingv', color: 'rib' }, { z: 7.9, h: .45, out: .03, mat: 'brick', color: 'dark' }];
+export default {
+  idx: 75, name: 'Information Technology Centre',
+  colors: { wall: '#8a6a59', rib: '#7a6b5c', red: '#8f4c3b', dark: '#6b3a31', metal: '#b9bec2', frame: '#dcdcd6', trim: '#b9b0a4', panel: '#949a99', pent: '#5e6f63', tan: '#8a6a59' },
+  win: {
+    G: { w: 1.35, h: 1.45, type: 'fixed', tint: '#3f5f64', depth: .12, sill: { h: .07, out: .05, color: 'frame' } }, SF: { w: 2.4, h: 1.45, type: 'curtain', panes: [3, 1], tint: '#3a4c50' }, ST: { w: 2.4, h: .65, type: 'curtain', panes: [3, 1], tint: '#3a4c50' },
+    GB: { w: 3.9, h: 2.8, type: 'curtain', panes: [12, 8], tint: '#7e918f', bar: .05, fin: .02 }, D: { w: 1.9, h: 2.75, type: 'door', leaves: 2, glass: 1, transom: .5, color: '#8b8f90', depth: .7 }, SQ: { w: .4, h: .4, type: 'fixed', depth: .1, sill: false, tint: '#2f4246' }
+  },
+  masses: [
+    { id: 'wing', poly: wingP, top: 4.12, wall: { mat: 'brick', color: 'red' }, bands: [{ z: 3, h: 1.1, out: .06, mat: 'sidingv', color: 'rib' }], roof: { type: 'none' }, faces: { 0: sf(2.4, 5.4, 8.4, 11.2), 2: { items: [{ win: 'GB', u: 2.45, z: .1 }, { win: 'GB', u: 8.65, z: .1 }, { win: 'D', u: 5.55, z: .05 }] }, 4: sf(2, 5, 8), 5: sf(2.75), 6: sf(2.2, 6, 25.5, 29.3), 7: sf(1.9) } },
+    { id: 'neck', poly: [[-11.5, -6.88], [-6.6, -6.88], [-6.6, 7.1], [-11.5, 7.1]], top: 7.85, wall: { mat: 'block', color: 'tan' }, bands: layers.slice(1, 2), roof: { parapet: .1, cap: '#8f8a84', mat: 'membrane' }, faces: { 1: H, 3: H } },
+    { id: 'box', poly: [[-6.71, -9.66], [18.53, -9.66], [18.53, 8.4], [-6.71, 8.4]], top: 9.3, wall: { mat: 'block', color: 'tan' }, bands: [...layers, { z: 8.35, h: .85, out: .015, mat: 'brick', color: '#80604f' }], roof: { parapet: .8, cap: '#7d7974' }, faces: { 0: { rows: [{ win: 'G', z: 5.2, at: row9 }, { win: 'G', z: 1, at: row9 }] }, 2: { rows: [{ win: 'G', z: 5.2, at: row9.map(u => 25.24 - u) }, { win: 'G', z: 1, at: row9.map(u => 25.24 - u) }] } } },
+    { id: 'pent', poly: [[-5.8, -5.5], [1.7, -5.5], [1.7, 4.5], [-5.8, 4.5]], z0: 8.4, top: 11.45, wall: { mat: 'sidingv', color: 'pent' }, roof: { parapet: .1, cap: 'pent', mat: 'membrane' } },
+    { id: 'bridge', poly: [[18.5, -4.68], [30.4, -4.68], [30.4, -1.6], [18.5, -1.6]], z0: 3.8, top: 7.25, wall: { mat: 'panel', color: 'panel' }, roof: { parapet: .1, cap: '#8c9290', mat: 'membrane' }, faces: { 1: H, 3: H, 0: { items: [[1.6, 5.9], [3.4, 5.1], [4.6, 6.3], [6.8, 5.3], [8.2, 6.1], [10.2, 5.2]].map(([u, z]) => ({ win: 'SQ', u, z })) }, 2: { items: [[1.6, 5.2], [3.6, 6.1], [5.2, 5.3], [7.4, 6.3], [9, 5.1], [10.4, 5.9]].map(([u, z]) => ({ win: 'SQ', u, z })) } } }
+  ],
+  extra(k) {
+    // curved metal roof, carried down over the centre
+    const C = [[-19, 5.1], [-18.5, 5.22], [-18, 5.38], [-17.5, 5.6], [-17, 5.82], [-16.5, 6.05], [-16, 6.33], [-15.5, 6.58], [-15, 6.82], [-14.5, 7.03], [-14, 7.23], [-13.5, 7.4], [-13, 7.55], [-12.5, 7.68], [-12, 7.8], [-11.4, 7.92], [-10.4, 8]], M = { mat: 'metal', color: 'metal' }, V = { mat: 'seam', color: 'metal' }, zb = 4.1;
+    const shell = (x0, x1, y0, y1, east) => { const c = C.filter(p => p[0] >= x0 - .01 && p[0] <= x1 + .01).map(p => [...p]); c[0][0] = x0; for (let i = 0; i + 1 < c.length; i++) { const [a, b] = [c[i], c[i + 1]]; k.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], M); k.quad([a[0], y0, zb], [b[0], y0, zb], [b[0], y0, b[1]], [a[0], y0, a[1]], V); k.quad([b[0], y1, zb], [a[0], y1, zb], [a[0], y1, a[1]], [b[0], y1, b[1]], V); }
+      const a = c[0], b = c[c.length - 1]; k.quad([a[0], y1, zb], [a[0], y0, zb], [a[0], y0, a[1]], [a[0], y1, a[1]], V); if (east) k.quad([b[0], y0, zb], [b[0], y1, zb], [b[0], y1, b[1]], [b[0], y0, b[1]], V);
+      const s = c.filter((_, i) => i % 3 === 0 || i === c.length - 1); for (let y = y0; y <= y1 + .01; y += .6) for (let i = 0; i + 1 < s.length; i++) k.beam([s[i][0], y, s[i][1] + .02], [s[i + 1][0], y, s[i + 1][1] + .02], .035, .06, { mat: 'metal', color: '#a9aeb2', fine: true });
+      for (const y of [y0, y1]) for (let i = 0; i + 1 < s.length; i++) k.beam([s[i][0], y, s[i][1]], [s[i + 1][0], y, s[i + 1][1]], .1, .12, { mat: 'metal', color: '#989da0' }); k.beam([a[0], y0, a[1]], [a[0], y1, a[1]], .12, .12, { mat: 'metal', color: '#989da0' }); };
+    shell(-16.62, -10.4, -15.65, 18.7, true); shell(-19.02, -16.5, -5.55, 5.65, false);
+    const f = i => k.on('wing', i), HW = { w: 1.5, h: 1.3, type: 'fixed', sill: false, tint: '#3f5f64' }, up = (g, u, z) => { g = { ...g, p: ((q) => (a, b, d = 0) => q(a, b, d + .05))(g.p) }; k.opening(g, HW, u, z, true); g.box(u, z + .42, 1.4, .06, .08, { mat: 'paint', color: 'frame', fine: true }); };
+    up(f(5), 2.75, 5); up(f(6), 4.2, 5); up(f(6), 27.4, 5); up(f(7), 1.9, 5); for (const [i, at] of [[0, [2.4, 5.4, 8.4, 11.2]], [4, [2, 5, 8]], [5, [2.75]], [6, [2.2, 6, 25.5, 29.3]], [7, [1.9]]]) for (const u of at) f(i).box(u, .1, 2.4, .7, .02, { mat: 'paint', color: '#d8d8d3' });
+    f(2).text('550', 10.4, 3.25, .42, { color: '#f0eee8', out: .08 });
+    // hopper bars
+    for (const i of [0, 2]) { const g = k.on('box', i); for (const u of row9) for (const z of [1, 5.2]) g.slab(i ? 25.24 - u : u, z + 1.05, 1.35, .06, -.12, -.07, { mat: 'paint', color: 'frame', fine: true }); }
+    // brick arch over the entrance axis
+    { const p = [], R = { mat: 'brick', color: 'red' }, r = (64 + 2.6 * 2.6) / 5.2; for (let i = 0; i <= 20; i++) { const y = -8 + i * .8; p.push([y, 9.3 + Math.sqrt(r * r - y * y) - (r - 2.6)]); } const x0 = -6.75, x1 = -5.75; for (let i = 0; i < 20; i++) { const [a, b] = [p[i], p[i + 1]]; k.quad([x0, b[0], 7.7], [x0, a[0], 7.7], [x0, a[0], a[1]], [x0, b[0], b[1]], R); k.quad([x1, a[0], 8.5], [x1, b[0], 8.5], [x1, b[0], b[1]], [x1, a[0], a[1]], R); k.beam([(x0 + x1) / 2, a[0], a[1]], [(x0 + x1) / 2, b[0], b[1]], 1.15, .16, { mat: 'paint', color: '#6d3a31' }); } for (const [y, s] of [[-8, 1], [8, -1]]) s > 0 ? k.quad([x0, y, 7.7], [x1, y, 7.7], [x1, y, 9.35], [x0, y, 9.35], R) : k.quad([x1, y, 7.7], [x0, y, 7.7], [x0, y, 9.35], [x1, y, 9.35], R); k.box(x0, 0, 9.2, .08, 1.6, 1.8, { mat: 'louver', color: '#c4b59e' }); }
+    k.box(24.4, -3.14, 3.72, 11.9, 3, .1, { mat: 'concrete' }); k.box(9.6, 5.9, 8.5, 4.2, 1.5, 1.2, { mat: 'panel', color: '#a3a5a4' });
+    // bus shelter on the street, sign
+    { const x = -29, y = 0, z = k.ground(x, y), D = { mat: 'metal', color: '#4a4d50' }; k.box(x, y, z - .3, 2, 4.4, .42, { mat: 'concrete' }); for (const a of [-.75, .75]) for (const b of [-2, 0, 2]) k.box(x + a, y + b, z + .1, .07, .07, 2.4, D); for (const s of [-.75, .75]) for (const h of [.35, 2.4]) k.box(x + s, y, z + h, .07, 4, .07, D); k.box(x, y, z + 2.5, 1.8, 4.3, .1, { mat: 'metal', color: '#8a8e90' }); const g = (a, b, n) => k.glass(Object.assign((u, v) => [a[0] + (b[0] - a[0]) * u / 4, a[1] + (b[1] - a[1]) * u / 4, z + .4 + v], { n }), 4, 2, [[0, 0], [4, 0], [4, 2], [0, 2]], { frame: '#4a4d50', tint: '#8fa3a3', cols: 2, kind: 4 }); g([x + .75, y - 2], [x + .75, y + 2], [1, 0, 0]); g([x + .74, y + 2], [x + .74, y - 2], [-1, 0, 0]); k.box(x, y + 2, z + .4, 1.4, .1, 2, { mat: 'paint', color: '#7a2d4e' }); }
+    { const x = -24, y = -15.5, z = k.ground(x, y); for (const s of [-1, 1]) k.box(x + s * .1, y + s * .85, z - .3, .14, .14, 2.1, { mat: 'paint', color: '#f0f0ec' }); k.box(x, y, z + .45, .08, 1.6, 1.1, { mat: 'paint', color: '#f0f0ec' }); }
+  }
+};
