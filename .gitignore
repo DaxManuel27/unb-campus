@@ -1,0 +1,9 @@
+/data/
+/dl/
+/out/
+/ph/
+/ref/
+/tex/
+/three/
+__pycache__/
+.DS_Store
